@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>购物车 - 购物网</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>购物网</h1>
+            <nav>
+                <a href="@{/}">首页</a>
+                <a href="@{/products}">商品列表</a>
+                <a href="@{/cart}">购物车</a>
+                <a href="@{/orders}">我的订单</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <h2>购物车</h2>
+        <div class="cart-list" id="cartList">
+            <div class="empty">加载中...</div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script>
+        function loadCart() {
+            $.get('/api/cart/list', function(res) {
+                if (res.code !== 1) {
+                    alert(res.message);
+                    location.href = '/login';
+                    return;
+                }
+                var html = '';
+                var total = 0;
+                if (res.data && res.data.length > 0) {
+                    res.data.forEach(function(item) {
+                        var subtotal = item.price * item.stock;
+                        total += subtotal;
+                        html += '<div class="cart-item">';
+                        html += '<img src="' + item.image + '">';
+                        html += '<div class="cart-item-info">';
+                        html += '<h3>' + item.name + '</h3>';
+                        html += '<p class="price">¥' + item.price + '</p>';
+                        html += '</div>';
+                        html += '<div class="cart-item-quantity">';
+                        html += '<button class="qty-minus" data-id="' + item.id + '">-</button>';
+                        html += '<span class="qty-val" data-id="' + item.id + '">' + item.stock + '</span>';
+                        html += '<button class="qty-plus" data-id="' + item.id + '">+</button>';
+                        html += '</div>';
+                        html += '<button class="remove-btn" data-id="' + item.id + '" style="margin-left: 10px; padding: 5px 10px; background: #dc3545; color: #fff; border: none; border-radius: 4px;">删除</button>';
+                        html += '</div>';
+                    });
+                    html += '<div class="cart-total">';
+                    html += '总计: <span class="total-amount">¥' + total.toFixed(2) + '</span>';
+                    html += '</div>';
+                    html += '<div style="text-align: right; margin-top: 20px;">';
+                    html += '<button id="checkoutBtn" style="padding: 15px 40px; background: #28a745; color: #fff; border: none; border-radius: 4px; cursor: pointer;">结算</button>';
+                    html += '</div>';
+                } else {
+                    html = '<div class="empty">购物车为空</div>';
+                }
+                $('#cartList').html(html);
+            });
+        }
+
+        $(function() {
+            loadCart();
+
+            // 修改数量
+            $('#cartList').on('click', '.qty-minus, .qty-plus', function() {
+                var productId = $(this).data('id');
+                var el = $(this).siblings('.qty-val');
+                var qty = parseInt(el.text());
+                if ($(this).hasClass('qty-minus')) {
+                    qty = Math.max(1, qty - 1);
+                } else {
+                    qty++;
+                }
+                $.post('/api/cart/update', {productId: productId, quantity: qty}, function() {
+                    loadCart();
+                });
+            });
+
+            // 删除
+            $('#cartList').on('click', '.remove-btn', function() {
+                if (confirm('确定删除？')) {
+                    var productId = $(this).data('id');
+                    $.post('/api/cart/remove', {productId: productId}, function() {
+                        loadCart();
+                    });
+                }
+            });
+
+            // 结算
+            $('#cartList').on('click', '#checkoutBtn', function() {
+                location.href = '/order/checkout';
+            });
+        });
+    </script>
+</body>
+</html>

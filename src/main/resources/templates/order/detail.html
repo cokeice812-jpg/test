@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>订单详情 - 购物网</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>购物网</h1>
+            <nav>
+                <a href="@{/}">首页</a>
+                <a href="@{/products}">商品列表</a>
+                <a href="@{/cart}">购物车</a>
+                <a href="@{/orders}">我的订单</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <h2>订单详情</h2>
+        <div id="orderDetail">
+            <div class="empty">加载中...</div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script>
+        var orderId = [[${orderId}]];
+
+        function loadOrderDetail() {
+            $.get('/api/order/' + orderId, function(res) {
+                if (res.code !== 1) {
+                    alert(res.message);
+                    return;
+                }
+                var order = res.data;
+                var statusMap = {1: '待支付', 2: '已支付', 3: '已发货', 4: '已完成', 5: '已取消'};
+                var statusClass = {1: 'pending', 2: 'paid', 3: 'shipped', 4: 'completed', 5: 'cancelled'};
+                var html = '<div class="order-item">';
+                html += '<div class="order-item-header">';
+                html += '<span>订单号: ' + order.orderNo + '</span>';
+                html += '<span class="order-item-status ' + statusClass[order.status] + '">' + statusMap[order.status] + '</span>';
+                html += '</div>';
+                html += '<div class="order-item-total">总计: ¥' + order.totalAmount + '</div>';
+                html += '</div>';
+                $('#orderDetail').html(html);
+            });
+
+            $.get('/api/order/' + orderId + '/items', function(res) {
+                if (res.code !== 1) return;
+                var html = '<h3>商品列表</h3>';
+                res.data.forEach(function(item) {
+                    html += '<div style="padding: 10px; border-bottom: 1px solid #eee;">';
+                    html += '<span>' + item.productName + '</span>';
+                    html += '<span style="margin-left: 20px;">x' + item.quantity + '</span>';
+                    html += '<span style="float: right;">¥' + item.subtotal + '</span>';
+                    html += '</div>';
+                });
+                $('#orderDetail').append(html);
+            });
+        }
+
+        $(function() {
+            loadOrderDetail();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册 - 购物网</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="login-container">
+        <h1>注册</h1>
+        <form id="registerForm">
+            <div class="form-group">
+                <label>用户名</label>
+                <input type="text" name="username" required>
+            </div>
+            <div class="form-group">
+                <label>密码</label>
+                <input type="password" name="password" required>
+            </div>
+            <div class="form-group">
+                <label>邮箱</label>
+                <input type="email" name="email" required>
+            </div>
+            <div class="form-group">
+                <label>手机号</label>
+                <input type="text" name="phone">
+            </div>
+            <button type="submit">注册</button>
+            <p class="tips">已有账号？<a href="@{/login}" th:href="@{/login}">立即登录</a></p>
+        </form>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script>
+        $('#registerForm').submit(function(e) {
+            e.preventDefault();
+            $.ajax({
+                url: '/api/user/register',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    username: $('[name=username]').val(),
+                    password: $('[name=password]').val(),
+                    email: $('[name=email]').val(),
+                    phone: $('[name=phone]').val()
+                }),
+                success: function(res) {
+                    if (res.code === 1) {
+                        alert('注册成功，请登录');
+                        location.href = '/login';
+                    } else {
+                        alert(res.message);
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${product.name} + ' - 购物网'">商品详情</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>购物网</h1>
+            <nav>
+                <a href="@{/}">首页</a>
+                <a href="@{/products}">商品列表</a>
+                <a href="@{/cart}">购物车</a>
+                <a href="@{/orders}">我的订单</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="product-detail">
+            <div class="product-detail-main">
+                <div class="product-detail-image">
+                    <img th:src="${product.image}" th:alt="${product.name}">
+                </div>
+                <div class="product-detail-info">
+                    <h1 th:text="${product.name}">商品名称</h1>
+                    <p class="price" th:text="'¥' + ${product.price}">¥99.00</p>
+                    <p>库存: <span th:text="${product.stock}">100</span></p>
+                    <p>销量: <span th:text="${product.sales}">0</span></p>
+                    <div style="margin-top: 30px;">
+                        <input type="number" id="quantity" value="1" min="1" th:max="${product.stock}" style="width: 60px; padding: 10px;">
+                        <button id="addCartBtn" th:attr="product-id=${product.id}">加入购物车</button>
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <h3>商品描述</h3>
+                        <p th:text="${product.description}">商品描述内容</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script>
+        $('#addCartBtn').click(function() {
+            var productId = $(this).attr('product-id');
+            var quantity = $('#quantity').val();
+            $.post('/api/cart/add', {productId: productId, quantity: quantity}, function(res) {
+                alert(res.code === 1 ? '添加成功' : res.message);
+            });
+        });
+    </script>
+</body>
+</html>
